@@ -29,3 +29,11 @@ export function formatTime(instant: string): string {
 export function formatDate(instant: string): string {
   return dateFormat.format(new Date(instant))
 }
+
+/** e.g. "Fri 11 Dec, 10:30–12:30", or with both dates when the range crosses midnight. */
+export function formatRange(start: string, end: string): string {
+  if (formatDate(start) === formatDate(end)) {
+    return `${formatDate(start)}, ${formatTime(start)}–${formatTime(end)}`
+  }
+  return `${formatDate(start)}, ${formatTime(start)} – ${formatDate(end)}, ${formatTime(end)}`
+}

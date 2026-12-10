@@ -71,6 +71,16 @@ npm run dev             # http://localhost:5173
   past), but the backend stays the source of truth: a booked slot is only known there, and its
   `RESERVATION_CONFLICT` error is shown in the form as a readable message.
 
+### My reservations
+
+- **Two lists: upcoming and history.** Upcoming means active and not yet ended, soonest first;
+  an ongoing reservation is there too (marked "In progress"), because the backend still allows
+  cancelling it. History holds cancelled and finished ones, latest first.
+- **Cancelling asks for confirmation** in a dialog, because it cannot be undone.
+- **After a cancel the list is reloaded from the backend, also when the cancel failed.** An error
+  such as "already finished" means the list on screen is out of date, so it is refreshed instead of
+  being patched by hand.
+
 ### API address
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**

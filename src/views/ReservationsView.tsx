@@ -1,4 +1,5 @@
 import { Stack, Text, Title } from '@mantine/core'
+import { MyReservations } from './MyReservations'
 import { ReservationForm } from './ReservationForm'
 
 export function ReservationsView() {
@@ -9,6 +10,7 @@ export function ReservationsView() {
         <Text c="dimmed">Book a charger, see your reservations and the calendar of booked slots.</Text>
       </div>
       <ReservationForm />
+      <MyReservations />
     </Stack>
   )
 }

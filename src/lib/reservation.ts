@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
+import type { Reservation } from '../api/types'
 import { UK_TIME_ZONE } from './format'
 
 dayjs.extend(utc)
@@ -37,6 +38,24 @@ export function addHours(instant: string, hours: number): string {
 
 export function isPastStart(date: string, time: string, now: Date = new Date()): boolean {
   return new Date(toUtcInstant(date, time)) < now
+}
+
+export interface SplitReservations {
+  upcoming: Reservation[]
+  history: Reservation[]
+}
+
+/**
+ * Upcoming = active and not yet ended (an ongoing one can still be cancelled), soonest first.
+ * History = cancelled or finished, latest first.
+ */
+export function splitReservations(reservations: Reservation[], now: Date): SplitReservations {
+  const isUpcoming = (r: Reservation) => r.status === 'ACTIVE' && new Date(r.endTime) > now
+  const byStart = (a: Reservation, b: Reservation) => a.startTime.localeCompare(b.startTime)
+  return {
+    upcoming: reservations.filter(isUpcoming).sort(byStart),
+    history: reservations.filter((r) => !isUpcoming(r)).sort((a, b) => byStart(b, a)),
+  }
 }
 
 /** Client-side checks, so the most common mistakes are shown before anything is sent. */
