@@ -20,6 +20,16 @@ npm run dev             # http://localhost:5173
 | `npm run dev` | development server |
 | `npm run build` | type check and production build to `dist/` |
 | `npm run lint` | oxlint |
+| `npm test` | tests (Vitest), no backend needed |
+
+## Tests
+
+- `src/lib/*.test.ts`: formatting of dates, times and percentages in UK time (also summer time and
+  the clock change day), converting the form's UK time to UTC, form validation, splitting
+  reservations into upcoming and history.
+- `src/api/api.test.ts`: turning backend errors into `ApiError` codes and user-facing messages.
+- `src/views/ReservationForm.test.tsx`: the reservation form as a user sees it: missing fields,
+  a successful booking (checks the exact JSON sent to the backend) and the 409 conflict message.
 
 ## Decisions
 
@@ -37,6 +47,13 @@ npm run dev             # http://localhost:5173
 - **TanStack Query** for data from the API. It handles loading and error states, caching and
   refreshing (e.g. the reservation list after creating or cancelling one), which would otherwise
   be repeated by hand in every view.
+
+- **Vitest + React Testing Library + MSW for tests.** Vitest reuses the Vite config, so tests need
+  no separate build setup. Testing Library drives components the way a user does (by labels and
+  roles, not by internal state). MSW mocks the backend at the network level, so the real `fetch`
+  code in `src/api/` runs in tests too. Tests check the most important logic (time zones,
+  validation, error messages) and the reservation form, not every view: the views mostly display
+  data, and a test for each would cost more than it protects.
 
 ### Look and charts
 
