@@ -1,0 +1,58 @@
+import dayjs from 'dayjs'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
+import { UK_TIME_ZONE } from './format'
+
+dayjs.extend(utc)
+dayjs.extend(timezone)
+
+/** The backend accepts starts only on the hour or half past. */
+export const START_TIMES: string[] = Array.from({ length: 48 }, (_, index) => {
+  const hour = String(Math.floor(index / 2)).padStart(2, '0')
+  return `${hour}:${index % 2 === 0 ? '00' : '30'}`
+})
+
+export interface ReservationDraft {
+  chargerId: string | null
+  date: string | null
+  time: string | null
+  hours: number
+}
+
+export type DraftErrors = Partial<Record<'chargerId' | 'date' | 'time', string>>
+
+/** Today's date in the UK as "YYYY-MM-DD". */
+export function ukToday(now: Date = new Date()): string {
+  return dayjs(now).tz(UK_TIME_ZONE).format('YYYY-MM-DD')
+}
+
+/** Turns a date and time entered in UK time ("2026-12-11", "10:30") into a UTC ISO-8601 instant. */
+export function toUtcInstant(date: string, time: string): string {
+  return dayjs.tz(`${date} ${time}`, UK_TIME_ZONE).toISOString()
+}
+
+export function addHours(instant: string, hours: number): string {
+  return dayjs(instant).add(hours, 'hour').toISOString()
+}
+
+export function isPastStart(date: string, time: string, now: Date = new Date()): boolean {
+  return new Date(toUtcInstant(date, time)) < now
+}
+
+/** Client-side checks, so the most common mistakes are shown before anything is sent. */
+export function validateDraft(draft: ReservationDraft, now: Date = new Date()): DraftErrors {
+  const errors: DraftErrors = {}
+  if (!draft.chargerId) {
+    errors.chargerId = 'Choose a charger.'
+  }
+  if (!draft.date) {
+    errors.date = 'Choose a date.'
+  }
+  if (!draft.time) {
+    errors.time = 'Choose a start time.'
+  }
+  if (draft.date && draft.time && isPastStart(draft.date, draft.time, now)) {
+    errors.time = 'This time has already passed. Choose a later start.'
+  }
+  return errors
+}

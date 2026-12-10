@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 
 /** The grid and the users are in Great Britain, so times are always shown in UK time. */
-const UK_TIME_ZONE = 'Europe/London'
+export const UK_TIME_ZONE = 'Europe/London'
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: UK_TIME_ZONE, hour: '2-digit', minute: '2-digit' })
 const dateFormat = new Intl.DateTimeFormat('en-GB', {

@@ -59,6 +59,18 @@ npm run dev             # http://localhost:5173
 - **Charging time is picked with six buttons (1–6 h), and the result loads right away.** There is
   no form or submit button, because only six values are valid: nothing can be entered wrong.
 
+### Reservation form
+
+- **Date and start time are entered in UK time** and converted to UTC before sending
+  (`dayjs` with the `timezone` plugin, so clock change days are handled). This matches how every
+  other time in the app is shown.
+- **The start time is a list of half-hour slots** (`00:00`, `00:30`, …), because the backend only
+  accepts starts on the hour or half past. Slots already in the past are disabled for today, so the
+  most common mistake cannot be made at all.
+- **The form checks what it can before sending** (charger, date and time chosen, start not in the
+  past), but the backend stays the source of truth: a booked slot is only known there, and its
+  `RESERVATION_CONFLICT` error is shown in the form as a readable message.
+
 ### API address
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**

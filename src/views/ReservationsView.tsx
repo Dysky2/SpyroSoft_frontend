@@ -1,12 +1,14 @@
-import { Text, Title } from '@mantine/core'
+import { Stack, Text, Title } from '@mantine/core'
+import { ReservationForm } from './ReservationForm'
 
 export function ReservationsView() {
   return (
-    <>
-      <Title order={2} mb="xs">
-        Reservations
-      </Title>
-      <Text c="dimmed">Book a charger, see your reservations and the calendar of booked slots.</Text>
-    </>
+    <Stack gap="lg">
+      <div>
+        <Title order={2}>Reservations</Title>
+        <Text c="dimmed">Book a charger, see your reservations and the calendar of booked slots.</Text>
+      </div>
+      <ReservationForm />
+    </Stack>
   )
 }
