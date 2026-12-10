@@ -81,6 +81,17 @@ npm run dev             # http://localhost:5173
   such as "already finished" means the list on screen is out of date, so it is refreshed instead of
   being patched by hand.
 
+### Booking calendar
+
+- **A week view of one charger at a time** (three days on phones). Booked slots only make sense per
+  charger, and a full week of hours does not fit on a narrow screen.
+- **Only the visible range is loaded** (`from`/`to` of the current week), so moving between weeks
+  asks the backend for just that week.
+- **The calendar runs in UK time** (`timeZone: 'Europe/London'`, supported by FullCalendar 7 without
+  extra plugins), like the rest of the app.
+- **Own reservations are green, other people's grey**, with a legend above. The backend only says
+  `mine: true/false`, never who booked a slot, so nothing private leaks to other users.
+
 ### API address
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**
