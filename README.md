@@ -31,6 +31,9 @@ npm run dev             # http://localhost:5173
 - `src/views/ReservationForm.test.tsx`: the reservation form as a user sees it: missing fields,
   a successful booking (checks the exact JSON sent to the backend) and the 409 conflict message.
 
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, lint, tests and build on every push
+and pull request.
+
 ## Decisions
 
 ### Libraries
