@@ -51,6 +51,14 @@ npm run dev             # http://localhost:5173
 - **A big number instead of a ring chart** for the daily clean energy share: one value reads best as
   text; a ring would add decoration without information.
 
+### Charging window
+
+- **All times are shown in UK time (`Europe/London`), not in the browser's time zone.** The grid
+  data and the "today / tomorrow" days are British, and so are the users. A visitor abroad sees
+  the same hours as the chargers' clocks, and the result card says so.
+- **Charging time is picked with six buttons (1–6 h), and the result loads right away.** There is
+  no form or submit button, because only six values are valid: nothing can be entered wrong.
+
 ### API address
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**
