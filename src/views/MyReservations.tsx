@@ -1,5 +1,4 @@
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -14,12 +13,13 @@ import {
   Title,
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconCheck } from '@tabler/icons-react'
+import { IconCheck } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { cancelReservation, getChargers, getMyReservations } from '../api/endpoints'
 import { errorMessage } from '../api/errorMessage'
 import type { Reservation } from '../api/types'
+import { EmptyState, ErrorState } from '../components/states'
 import { formatRange } from '../lib/format'
 import { splitReservations } from '../lib/reservation'
 
@@ -78,14 +78,18 @@ export function MyReservations() {
         </Center>
       )}
       {reservations.isError && (
-        <Alert color="red" icon={<IconAlertTriangle />} title="Couldn't load your reservations">
-          {errorMessage(reservations.error)}
-        </Alert>
+        <ErrorState
+          title="Couldn't load your reservations"
+          error={reservations.error}
+          onRetry={() => reservations.refetch()}
+        />
       )}
       {split && shown.length === 0 && (
-        <Text c="dimmed" py="md" ta="center">
-          {tab === 'upcoming' ? 'You have no upcoming reservations.' : 'No past or cancelled reservations yet.'}
-        </Text>
+        <EmptyState>
+          {tab === 'upcoming'
+            ? 'You have no upcoming reservations. Book a charger above.'
+            : 'No past or cancelled reservations yet.'}
+        </EmptyState>
       )}
 
       <Stack gap="sm">

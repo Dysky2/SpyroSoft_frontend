@@ -21,6 +21,7 @@ import { useState, type FormEvent } from 'react'
 import { createReservation, getChargers } from '../api/endpoints'
 import { errorMessage } from '../api/errorMessage'
 import type { Charger, Reservation } from '../api/types'
+import { EmptyState, ErrorState } from '../components/states'
 import { formatDate, formatTime } from '../lib/format'
 import {
   addHours,
@@ -98,11 +99,10 @@ export function ReservationForm() {
           </Center>
         )}
         {chargers.isError && (
-          <Alert color="red" icon={<IconAlertTriangle />} title="Couldn't load the chargers">
-            {errorMessage(chargers.error)}
-          </Alert>
+          <ErrorState title="Couldn't load the chargers" error={chargers.error} onRetry={() => chargers.refetch()} />
         )}
-        {chargers.data && (
+        {chargers.data?.length === 0 && <EmptyState>There are no chargers to book yet.</EmptyState>}
+        {chargers.data && chargers.data.length > 0 && (
           <Radio.Group
             label="Charger"
             value={chargerId}

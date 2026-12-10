@@ -1,10 +1,10 @@
-import { Alert, Card, Center, Group, Loader, Progress, SegmentedControl, Stack, Text, Title } from '@mantine/core'
-import { IconAlertTriangle, IconArrowRight } from '@tabler/icons-react'
+import { Card, Group, Loader, Progress, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core'
+import { IconArrowRight } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getChargingWindow } from '../api/endpoints'
-import { errorMessage } from '../api/errorMessage'
 import type { ChargingWindow } from '../api/types'
+import { ErrorState } from '../components/states'
 import { formatDate, formatPercent, formatTime } from '../lib/format'
 
 const HOUR_OPTIONS = ['1', '2', '3', '4', '5', '6'].map((value) => ({ value, label: `${value} h` }))
@@ -12,7 +12,7 @@ const DEFAULT_HOURS = '3'
 
 export function ChargingWindowView() {
   const [hours, setHours] = useState(DEFAULT_HOURS)
-  const { data, isPending, isFetching, isError, error } = useQuery({
+  const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['chargingWindow', hours],
     queryFn: () => getChargingWindow(Number(hours)),
     // Keeps the last result on screen while another duration loads, so the card doesn't flicker.
@@ -40,15 +40,14 @@ export function ChargingWindowView() {
       </Card>
 
       {isPending && (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <Card withBorder padding="lg">
+          <Skeleton h={16} w="35%" mb="md" />
+          <Skeleton h={56} w="70%" mb="lg" />
+          <Skeleton h={40} w="30%" mb="sm" />
+          <Skeleton h={8} />
+        </Card>
       )}
-      {isError && (
-        <Alert color="red" icon={<IconAlertTriangle />} title="Couldn't find a charging window">
-          {errorMessage(error)}
-        </Alert>
-      )}
+      {isError && <ErrorState title="Couldn't find a charging window" error={error} onRetry={() => refetch()} />}
       {data && !isError && <WindowResult window={data} hours={Number(hours)} loading={isFetching} />}
     </Stack>
   )

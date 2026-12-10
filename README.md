@@ -92,6 +92,15 @@ npm run dev             # http://localhost:5173
 - **Own reservations are green, other people's grey**, with a legend above. The backend only says
   `mine: true/false`, never who booked a slot, so nothing private leaks to other users.
 
+### Loading, empty and error states
+
+- **Skeletons where the shape is known** (energy mix, charging window), so the page does not jump
+  when data arrives; a small spinner elsewhere.
+- **Every failed request shows a readable message and a "Try again" button.** Most failures are
+  temporary (server unreachable, forecast unavailable), so the user can retry without reloading
+  the page. Requests are also retried once automatically before the error is shown.
+- **Empty lists say what to do next** (e.g. "Book a charger above") instead of showing nothing.
+
 ### API address
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**

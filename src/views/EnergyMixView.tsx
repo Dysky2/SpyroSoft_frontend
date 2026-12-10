@@ -1,24 +1,10 @@
 import { BarChart } from '@mantine/charts'
-import {
-  Alert,
-  Badge,
-  Box,
-  Card,
-  Center,
-  Group,
-  Loader,
-  Progress,
-  SimpleGrid,
-  Stack,
-  Table,
-  Text,
-  Title,
-} from '@mantine/core'
-import { IconAlertTriangle, IconLeaf } from '@tabler/icons-react'
+import { Badge, Box, Card, Group, Progress, SimpleGrid, Skeleton, Stack, Table, Text, Title } from '@mantine/core'
+import { IconLeaf } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { getEnergyMix } from '../api/endpoints'
-import { errorMessage } from '../api/errorMessage'
 import type { DailyEnergyMix } from '../api/types'
+import { EmptyState, ErrorState } from '../components/states'
 import { formatDay, formatPercent } from '../lib/format'
 import { CHART_SERIES, FUELS } from '../lib/fuels'
 
@@ -28,7 +14,8 @@ const DAY_NAMES = ['Today', 'Tomorrow', 'Day after tomorrow']
 const FULL_DAY_MIN_INTERVALS = 46
 
 export function EnergyMixView() {
-  const { data, isPending, isError, error } = useQuery({ queryKey: ['energyMix'], queryFn: getEnergyMix })
+  const { data, isPending, isError, error, refetch } = useQuery({ queryKey: ['energyMix'], queryFn: getEnergyMix })
+  const hasForecast = data?.some((day) => day.cleanEnergyPercent !== null) ?? false
 
   return (
     <Stack gap="lg">
@@ -40,17 +27,14 @@ export function EnergyMixView() {
         </Text>
       </div>
 
-      {isPending && (
-        <Center py="xl">
-          <Loader />
-        </Center>
+      {isPending && <EnergyMixSkeleton />}
+      {isError && <ErrorState title="Couldn't load the energy mix" error={error} onRetry={() => refetch()} />}
+      {data && !hasForecast && (
+        <Card withBorder padding="lg">
+          <EmptyState>There is no energy forecast available right now. Please check again later.</EmptyState>
+        </Card>
       )}
-      {isError && (
-        <Alert color="red" icon={<IconAlertTriangle />} title="Couldn't load the energy mix">
-          {errorMessage(error)}
-        </Alert>
-      )}
-      {data && <EnergyMixContent days={data} />}
+      {data && hasForecast && <EnergyMixContent days={data} />}
     </Stack>
   )
 }
@@ -175,6 +159,28 @@ function DayCard({ day, name, isCleanest }: { day: DailyEnergyMix; name: string;
         </Text>
       )}
     </Card>
+  )
+}
+
+/** Same layout as the loaded view, so nothing jumps when the data arrives. */
+function EnergyMixSkeleton() {
+  return (
+    <>
+      <SimpleGrid cols={{ base: 1, sm: 3 }}>
+        {DAY_NAMES.map((name) => (
+          <Card key={name} withBorder padding="lg">
+            <Skeleton h={16} w="40%" mb={8} />
+            <Skeleton h={12} w="30%" mb="md" />
+            <Skeleton h={40} w="60%" mb="sm" />
+            <Skeleton h={8} />
+          </Card>
+        ))}
+      </SimpleGrid>
+      <Card withBorder padding="lg">
+        <Skeleton h={16} w="30%" mb="md" />
+        <Skeleton h={280} />
+      </Card>
+    </>
   )
 }
 

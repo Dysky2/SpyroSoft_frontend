@@ -4,13 +4,12 @@ import timeGridPlugin from '@fullcalendar/react/timegrid'
 import '@fullcalendar/react/skeleton.css'
 import '@fullcalendar/react/themes/classic/theme.css'
 import '@fullcalendar/react/themes/classic/palette.css'
-import { Alert, Box, Card, Group, Loader, Select, Text, Title, useComputedColorScheme } from '@mantine/core'
+import { Box, Card, Group, Loader, Select, Text, Title, useComputedColorScheme } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { IconAlertTriangle } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getBookedSlots, getChargers } from '../api/endpoints'
-import { errorMessage } from '../api/errorMessage'
+import { ErrorState } from '../components/states'
 import { UK_TIME_ZONE } from '../lib/format'
 
 const MINE_COLOR = 'var(--mantine-color-green-7)'
@@ -71,9 +70,13 @@ export function BookingCalendar() {
       </Group>
 
       {(chargers.isError || slots.isError) && (
-        <Alert color="red" icon={<IconAlertTriangle />} title="Couldn't load booked slots" mb="sm">
-          {errorMessage(chargers.error ?? slots.error)}
-        </Alert>
+        <Box mb="sm">
+          <ErrorState
+            title="Couldn't load booked slots"
+            error={chargers.error ?? slots.error}
+            onRetry={() => (chargers.isError ? chargers.refetch() : slots.refetch())}
+          />
+        </Box>
       )}
 
       {/* Remounted when the layout changes, because FullCalendar reads the initial view only once. */}
