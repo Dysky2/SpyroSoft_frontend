@@ -1,0 +1,26 @@
+/*
+ * Fuel colours were checked with a colour-blindness validator in this exact stack order
+ * (wind, solar, biomass, nuclear, hydro, gas, other), separately for light and dark mode.
+ * Changing a colour or the order needs a new check.
+ */
+:root {
+  --app-bg: #f5f7f6;
+  --fuel-wind: #2a78d6;
+  --fuel-solar: #eda100;
+  --fuel-biomass: #e87ba4;
+  --fuel-nuclear: #6250d6;
+  --fuel-hydro: #1baf7a;
+  --fuel-gas: #eb6834;
+  --fuel-other: #868e96;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --app-bg: var(--mantine-color-dark-8);
+  --fuel-wind: #3987e5;
+  --fuel-solar: #c98500;
+  --fuel-biomass: #d55181;
+  --fuel-nuclear: #9085e9;
+  --fuel-hydro: #199e70;
+  --fuel-gas: #d95926;
+  --fuel-other: #6c727a;
+}

@@ -44,7 +44,7 @@ function App() {
         </Container>
       </AppShell.Header>
 
-      <AppShell.Main>
+      <AppShell.Main bg="var(--app-bg)">
         <Container size="lg" px={0}>
           <Tabs value={tab} onChange={changeTab} keepMounted={false}>
             <Tabs.List grow mb="lg">

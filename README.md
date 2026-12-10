@@ -38,6 +38,19 @@ npm run dev             # http://localhost:5173
   refreshing (e.g. the reservation list after creating or cancelling one), which would otherwise
   be repeated by hand in every view.
 
+### Look and charts
+
+- **One accent colour (green, as in clean energy), the rest neutral**, Inter font and one card style,
+  all set once in `theme.ts`. The app should be clear first, decorative second.
+- **Chart colours were checked for colour blindness**, not picked by eye: each pair of neighbouring
+  segments in the stacked chart stays distinguishable for protanopia and deuteranopia, in light
+  and dark mode separately (each mode has its own shades in `styles.css`).
+- **Coal, imports and "other" share one grey series in the chart.** Nine colours cannot all be told
+  apart, and these three are small and not clean. The table under the chart still lists all nine
+  sources, so no number is hidden, and the table does not rely on colour at all.
+- **A big number instead of a ring chart** for the daily clean energy share: one value reads best as
+  text; a ring would add decoration without information.
+
 ### API address
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**
