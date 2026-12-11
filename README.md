@@ -78,3 +78,4 @@ network level, so the real `src/api/` code runs). CI runs lint, tests and build 
 - **Relative `/api` URLs, no API address in the build.** Vite proxies `/api` in development and the
   image's nginx does it in production, so the browser sees one origin: no CORS and the `HttpOnly`
   cookie just works. Alternative: `VITE_API_URL`, rejected because it is fixed at build time.
+- **Hosted on my own VPS together with the backend and the database**, see the backend README.
