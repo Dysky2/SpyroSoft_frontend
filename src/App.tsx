@@ -1,6 +1,18 @@
-import { AppShell, Container, Group, Tabs, Text, ThemeIcon, Title } from '@mantine/core'
-import { IconBolt, IconCalendarEvent, IconChartPie, IconClockBolt } from '@tabler/icons-react'
+import {
+  ActionIcon,
+  AppShell,
+  Container,
+  Group,
+  Tabs,
+  Text,
+  ThemeIcon,
+  Title,
+  useComputedColorScheme,
+  useMantineColorScheme,
+} from '@mantine/core'
+import { IconBolt, IconCalendarEvent, IconChartPie, IconClockBolt, IconMoon, IconSun } from '@tabler/icons-react'
 import { useState } from 'react'
+import type { BookingPreset } from './lib/reservation'
 import { ChargingWindowView } from './views/ChargingWindowView'
 import { EnergyMixView } from './views/EnergyMixView'
 import { ReservationsView } from './views/ReservationsView'
@@ -16,30 +28,44 @@ function tabFromHash(): Tab {
 
 function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [bookingPreset, setBookingPreset] = useState<BookingPreset | null>(null)
+
+  function showTab(value: Tab) {
+    setTab(value)
+    window.history.replaceState(null, '', `#${value}`)
+  }
 
   function changeTab(value: string | null) {
     if (value && (TABS as readonly string[]).includes(value)) {
-      setTab(value as Tab)
-      window.history.replaceState(null, '', `#${value}`)
+      setBookingPreset(null)
+      showTab(value as Tab)
     }
+  }
+
+  function bookWindow(preset: BookingPreset) {
+    setBookingPreset(preset)
+    showTab('reservations')
   }
 
   return (
     <AppShell header={{ height: 64 }} padding="md">
       <AppShell.Header>
         <Container size="lg" h="100%">
-          <Group h="100%" gap="sm" wrap="nowrap">
-            <ThemeIcon size="lg" radius="md">
-              <IconBolt size={22} />
-            </ThemeIcon>
-            <div>
-              <Title order={3} lh={1.1}>
-                EV Charge Planner
-              </Title>
-              <Text size="xs" c="dimmed" visibleFrom="xs">
-                Charge when the British grid is the cleanest
-              </Text>
-            </div>
+          <Group h="100%" justify="space-between" wrap="nowrap">
+            <Group gap="sm" wrap="nowrap">
+              <ThemeIcon size="lg" radius="md">
+                <IconBolt size={22} />
+              </ThemeIcon>
+              <div>
+                <Title order={3} lh={1.1}>
+                  EV Charge Planner
+                </Title>
+                <Text size="xs" c="dimmed" visibleFrom="xs">
+                  Charge when the British grid is the cleanest
+                </Text>
+              </div>
+            </Group>
+            <ColorSchemeToggle />
           </Group>
         </Container>
       </AppShell.Header>
@@ -63,15 +89,35 @@ function App() {
               <EnergyMixView />
             </Tabs.Panel>
             <Tabs.Panel value="window">
-              <ChargingWindowView />
+              <ChargingWindowView onBook={bookWindow} />
             </Tabs.Panel>
             <Tabs.Panel value="reservations">
-              <ReservationsView />
+              <ReservationsView bookingPreset={bookingPreset} />
             </Tabs.Panel>
           </Tabs>
         </Container>
       </AppShell.Main>
     </AppShell>
+  )
+}
+
+/** Starts from the system setting; Mantine remembers a manual choice in localStorage. */
+function ColorSchemeToggle() {
+  const { setColorScheme } = useMantineColorScheme()
+  const computed = useComputedColorScheme('light')
+  const next = computed === 'dark' ? 'light' : 'dark'
+
+  return (
+    <ActionIcon
+      variant="default"
+      size="lg"
+      radius="md"
+      onClick={() => setColorScheme(next)}
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+    >
+      {computed === 'dark' ? <IconSun size={20} /> : <IconMoon size={20} />}
+    </ActionIcon>
   )
 }
 

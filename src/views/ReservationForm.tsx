@@ -15,7 +15,7 @@ import {
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconCheck } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCheck, IconLeaf } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { createReservation, getChargers } from '../api/endpoints'
@@ -30,19 +30,21 @@ import {
   toUtcInstant,
   ukToday,
   validateDraft,
+  type BookingPreset,
   type DraftErrors,
 } from '../lib/reservation'
 
 const HOUR_OPTIONS = ['1', '2', '3', '4', '5', '6'].map((value) => ({ value, label: `${value} h` }))
 
-export function ReservationForm() {
+export function ReservationForm({ preset = null }: { preset?: BookingPreset | null }) {
   const chargers = useQuery({ queryKey: ['chargers'], queryFn: getChargers, staleTime: Infinity })
   const queryClient = useQueryClient()
 
   const [chargerId, setChargerId] = useState<string | null>(null)
-  const [date, setDate] = useState<string | null>(null)
-  const [time, setTime] = useState<string | null>(null)
-  const [hours, setHours] = useState('1')
+  const [date, setDate] = useState<string | null>(preset?.date ?? null)
+  const [time, setTime] = useState<string | null>(preset?.time ?? null)
+  const [hours, setHours] = useState(String(preset?.hours ?? 1))
+  const [showPresetHint, setShowPresetHint] = useState(preset !== null)
   const [errors, setErrors] = useState<DraftErrors>({})
   const [now, setNow] = useState(() => new Date())
 
@@ -56,6 +58,7 @@ export function ReservationForm() {
         message: describeReservation(reservation, chargers.data),
       })
       setTime(null)
+      setShowPresetHint(false)
       queryClient.invalidateQueries({ queryKey: ['reservations'] })
       queryClient.invalidateQueries({ queryKey: ['bookedSlots'] })
     },
@@ -93,6 +96,11 @@ export function ReservationForm() {
       </Text>
 
       <Stack gap="md">
+        {showPresetHint && (
+          <Alert color="green" icon={<IconLeaf />} withCloseButton onClose={() => setShowPresetHint(false)}>
+            Date, start time and charging time are set to the cleanest window. Choose a charger to book it.
+          </Alert>
+        )}
         {chargers.isPending && (
           <Center py="md">
             <Loader size="sm" />

@@ -1,16 +1,17 @@
-import { Card, Group, Loader, Progress, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core'
-import { IconArrowRight } from '@tabler/icons-react'
+import { Button, Card, Group, Loader, Progress, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core'
+import { IconArrowRight, IconCalendarPlus } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getChargingWindow } from '../api/endpoints'
 import type { ChargingWindow } from '../api/types'
 import { ErrorState } from '../components/states'
 import { formatDate, formatPercent, formatTime } from '../lib/format'
+import { toUkDateTime, type BookingPreset } from '../lib/reservation'
 
 const HOUR_OPTIONS = ['1', '2', '3', '4', '5', '6'].map((value) => ({ value, label: `${value} h` }))
 const DEFAULT_HOURS = '3'
 
-export function ChargingWindowView() {
+export function ChargingWindowView({ onBook }: { onBook: (preset: BookingPreset) => void }) {
   const [hours, setHours] = useState(DEFAULT_HOURS)
   const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['chargingWindow', hours],
@@ -48,12 +49,26 @@ export function ChargingWindowView() {
         </Card>
       )}
       {isError && <ErrorState title="Couldn't find a charging window" error={error} onRetry={() => refetch()} />}
-      {data && !isError && <WindowResult window={data} hours={Number(hours)} loading={isFetching} />}
+      {data && !isError && (
+        <WindowResult
+          window={data}
+          hours={Number(hours)}
+          loading={isFetching}
+          onBook={() => onBook({ ...toUkDateTime(data.start), hours: Number(hours) })}
+        />
+      )}
     </Stack>
   )
 }
 
-function WindowResult({ window, hours, loading }: { window: ChargingWindow; hours: number; loading: boolean }) {
+interface WindowResultProps {
+  window: ChargingWindow
+  hours: number
+  loading: boolean
+  onBook: () => void
+}
+
+function WindowResult({ window, hours, loading, onBook }: WindowResultProps) {
   return (
     <Card withBorder padding="lg" style={{ borderColor: 'var(--mantine-color-green-6)', borderWidth: 2 }}>
       <Group justify="space-between" align="flex-start" wrap="nowrap" mb="md">
@@ -75,9 +90,14 @@ function WindowResult({ window, hours, loading }: { window: ChargingWindow; hour
       </Text>
       <Progress value={window.cleanEnergyPercent} color="green" size="sm" aria-hidden />
 
-      <Text size="xs" c="dimmed" mt="md">
-        Times are in UK time.
-      </Text>
+      <Group justify="space-between" align="center" mt="md" gap="sm">
+        <Text size="xs" c="dimmed">
+          Times are in UK time.
+        </Text>
+        <Button leftSection={<IconCalendarPlus size={18} />} onClick={onBook} disabled={loading}>
+          Book this window
+        </Button>
+      </Group>
     </Card>
   )
 }

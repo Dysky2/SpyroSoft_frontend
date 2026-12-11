@@ -36,14 +36,30 @@ docker run -p 10392:80 -e BACKEND_URL=http://<backend-ip>:<port> spyrosoft_front
 After lint and tests pass on `main`, GitHub Actions builds the image and pushes it to GHCR
 (`latest` and the commit SHA). The server only pulls it: `docker compose pull && docker compose up -d`.
 
+## Extras
+
+Beyond the task requirements:
+
+- **"Book this window".** The charging window result has a button that opens the reservation form
+  with the window's date, start time and charging time already filled in; only the charger is left
+  to choose. Finding the cleanest time and booking it are one flow, not two separate pages.
+- **Add to calendar (.ics).** Every upcoming reservation can be downloaded as an iCalendar file
+  that Google Calendar, Apple Calendar and Outlook import. The file is built in the browser
+  (`src/lib/ics.ts`, no library: the format is a few lines of text). The reservation id is the
+  event's UID, so importing it twice does not create a duplicate.
+- **Light / dark mode switch** in the header. The app starts with the system setting and remembers
+  a manual choice. Chart colours were validated for both modes.
+
 ## Tests
 
 - `src/lib/*.test.ts`: formatting of dates, times and percentages in UK time (also summer time and
   the clock change day), converting the form's UK time to UTC, form validation, splitting
   reservations into upcoming and history.
+- `src/lib/ics.test.ts`: the calendar file (UTC times, escaping, CRLF line endings).
 - `src/api/api.test.ts`: turning backend errors into `ApiError` codes and user-facing messages.
 - `src/views/ReservationForm.test.tsx`: the reservation form as a user sees it: missing fields,
-  a successful booking (checks the exact JSON sent to the backend) and the 409 conflict message.
+  a successful booking (checks the exact JSON sent to the backend), booking a charging window
+  that filled the form in, and the 409 conflict message.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, lint, tests and build on every push
 and pull request.

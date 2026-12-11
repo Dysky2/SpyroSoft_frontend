@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Reservation } from '../api/types'
-import { START_TIMES, splitReservations, toUtcInstant, ukToday, validateDraft } from './reservation'
+import { START_TIMES, splitReservations, toUkDateTime, toUtcInstant, ukToday, validateDraft } from './reservation'
 
 const NOW = new Date('2026-12-10T12:00:00Z')
 
@@ -25,6 +25,21 @@ describe('toUtcInstant', () => {
   it('handles the day the clocks go forward', () => {
     expect(toUtcInstant('2027-03-28', '00:30')).toBe('2027-03-28T00:30:00.000Z')
     expect(toUtcInstant('2027-03-28', '02:30')).toBe('2027-03-28T01:30:00.000Z')
+  })
+})
+
+describe('toUkDateTime', () => {
+  it('keeps the hour in winter', () => {
+    expect(toUkDateTime('2026-12-11T10:30:00Z')).toEqual({ date: '2026-12-11', time: '10:30' })
+  })
+
+  it('moves to the next UK day in summer, late in the evening', () => {
+    expect(toUkDateTime('2026-07-01T23:30:00Z')).toEqual({ date: '2026-07-02', time: '00:30' })
+  })
+
+  it('is the reverse of toUtcInstant', () => {
+    const { date, time } = toUkDateTime('2026-07-01T09:30:00Z')
+    expect(toUtcInstant(date, time)).toBe('2026-07-01T09:30:00.000Z')
   })
 })
 

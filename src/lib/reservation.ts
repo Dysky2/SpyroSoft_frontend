@@ -32,6 +32,19 @@ export function toUtcInstant(date: string, time: string): string {
   return dayjs.tz(`${date} ${time}`, UK_TIME_ZONE).toISOString()
 }
 
+/** The reverse of `toUtcInstant`: a UTC instant as the form's UK date and time. */
+export function toUkDateTime(instant: string): { date: string; time: string } {
+  const uk = dayjs(instant).tz(UK_TIME_ZONE)
+  return { date: uk.format('YYYY-MM-DD'), time: uk.format('HH:mm') }
+}
+
+/** Values that open the reservation form already filled in, e.g. from the charging window. */
+export interface BookingPreset {
+  date: string
+  time: string
+  hours: number
+}
+
 export function addHours(instant: string, hours: number): string {
   return dayjs(instant).add(hours, 'hour').toISOString()
 }

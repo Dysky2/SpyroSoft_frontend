@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -71,6 +71,35 @@ describe('ReservationForm', () => {
 
     expect(await screen.findByText('Reservation confirmed')).toBeInTheDocument()
     expect(sent).toEqual({ chargerId: 2, startTime: '2026-12-11T10:30:00.000Z', durationHours: 2 })
+  })
+
+  it('opened from the charging window, books it after choosing only a charger', async () => {
+    let sent: CreateReservationRequest | undefined
+    server.use(
+      http.post('/api/reservations', async ({ request }) => {
+        sent = (await request.json()) as CreateReservationRequest
+        return HttpResponse.json(
+          {
+            id: 'a2',
+            chargerId: 1,
+            startTime: '2026-12-11T01:30:00Z',
+            endTime: '2026-12-11T05:30:00Z',
+            status: 'ACTIVE',
+            createdAt: '2026-12-10T12:00:00Z',
+          },
+          { status: 201 },
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<ReservationForm preset={{ date: '2026-12-11', time: '01:30', hours: 4 }} />)
+
+    expect(screen.getByText(/set to the cleanest window/)).toBeInTheDocument()
+    await user.click(await screen.findByRole('radio', { name: /King's Cross Rapid Hub/ }))
+    await user.click(screen.getByRole('button', { name: 'Book charger' }))
+
+    await waitFor(() => expect(screen.queryByText(/set to the cleanest window/)).not.toBeInTheDocument())
+    expect(sent).toEqual({ chargerId: 1, startTime: '2026-12-11T01:30:00.000Z', durationHours: 4 })
   })
 
   it('explains a 409 conflict in plain words', async () => {
