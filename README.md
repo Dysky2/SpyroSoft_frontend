@@ -5,6 +5,8 @@
 Frontend of a web app for electric car drivers in Great Britain: energy mix forecast,
 the cleanest charging window and charger reservations.
 
+Live app: http://51.68.140.22:10392
+
 Backend repository: https://github.com/Dysky2/SpyroSoft_backend
 
 ## Features
@@ -180,12 +182,12 @@ and pull request.
 
 - **The app always calls relative `/api/...` URLs; there is no API URL baked into the build.**
   In development the Vite dev server proxies `/api` to the backend (`BACKEND_URL` in `.env`).
-  In production a reverse proxy serves the frontend and `/api` on one domain.
+  In production the frontend's nginx serves the app and `/api` on one address.
   The browser always sees a single origin, so there is no CORS setup and the backend's `HttpOnly`
   `client_id` cookie works without `credentials: "include"`. The same build runs in every
   environment. Alternative: a `VITE_API_URL` variable, rejected because it is fixed at build time
   and would require CORS with credentials.
 - **In production the frontend's nginx forwards `/api` to the backend**, just like the Vite proxy
-  in development. The frontend container works on its own (one port, one origin), and the HTTPS
-  proxy in front of it only needs one rule. The backend address is an environment variable, so the
+  in development. The frontend container works on its own (one port, one origin), so the backend
+  does not need a public port. An HTTPS proxy, if added later, would need only one rule. The backend address is an environment variable, so the
   same image runs anywhere.
