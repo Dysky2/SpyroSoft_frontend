@@ -32,3 +32,32 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Only code that passed lint and tests on main becomes an image; the VPS just pulls it.
+  docker:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/dysky2/spyrosoft_frontend:latest
+            ghcr.io/dysky2/spyrosoft_frontend:${{ github.sha }}

@@ -22,6 +22,20 @@ npm run dev             # http://localhost:5173
 | `npm run lint` | oxlint |
 | `npm test` | tests (Vitest), no backend needed |
 
+### Docker
+
+The image (`ghcr.io/dysky2/spyrosoft_frontend`) is nginx serving the production build. It also
+forwards `/api` to the backend given in `BACKEND_URL` (default `http://dysky_spyrosoft_backend:8080`,
+the backend service in the same Docker Compose network).
+
+```bash
+docker build -t spyrosoft_frontend .
+docker run -p 10392:80 -e BACKEND_URL=http://<backend-ip>:<port> spyrosoft_frontend
+```
+
+After lint and tests pass on `main`, GitHub Actions builds the image and pushes it to GHCR
+(`latest` and the commit SHA). The server only pulls it: `docker compose pull && docker compose up -d`.
+
 ## Tests
 
 - `src/lib/*.test.ts`: formatting of dates, times and percentages in UK time (also summer time and
@@ -130,3 +144,7 @@ and pull request.
   `client_id` cookie works without `credentials: "include"`. The same build runs in every
   environment. Alternative: a `VITE_API_URL` variable, rejected because it is fixed at build time
   and would require CORS with credentials.
+- **In production the frontend's nginx forwards `/api` to the backend**, just like the Vite proxy
+  in development. The frontend container works on its own (one port, one origin), and the HTTPS
+  proxy in front of it only needs one rule. The backend address is an environment variable, so the
+  same image runs anywhere.
