@@ -76,8 +76,23 @@ Beyond the task requirements:
   event's UID, so importing it twice does not create a duplicate.
 - **Light / dark mode switch** in the header. The app starts with the system setting and remembers
   a manual choice. Chart colours were validated for both modes.
+- **Layout for phones and desktops.** Day cards and form fields go from one column on a phone to
+  two or three on wider screens, and the booking calendar shows 3 days instead of a week on a phone.
 
 ## Tests
+
+**What matters most and why:** the calculations live in the backend, so the frontend's risk is in
+showing and sending data correctly. I test first:
+
+1. **Time handling.** The app shows UK time but the backend works in UTC. A one-hour mistake
+   (summer time, the clock change day) would book the wrong slot without any visible error.
+2. **The reservation form**, because it is the only place that writes data: validation, the exact
+   JSON sent to the backend, and the conflict message when a slot is taken.
+3. **Error messages.** The user must get a clear message for every backend error code,
+   not a raw error.
+
+Views that only display data (charts, tables) are checked by hand in the browser: a test would
+mostly repeat the markup.
 
 - `src/lib/*.test.ts`: formatting of dates, times and percentages in UK time (also summer time and
   the clock change day), converting the form's UK time to UTC, form validation, splitting
