@@ -1,9 +1,24 @@
 # SpyroSoft frontend
 
+[![CI](https://github.com/Dysky2/SpyroSoft_frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Dysky2/SpyroSoft_frontend/actions/workflows/ci.yml)
+
 Frontend of a web app for electric car drivers in Great Britain: energy mix forecast,
 the cleanest charging window and charger reservations.
 
 Backend repository: https://github.com/Dysky2/SpyroSoft_backend
+
+## Features
+
+The app has three tabs (the active one is kept in the URL: `#mix`, `#window`, `#reservations`):
+
+- **Energy mix:** the average share of each energy source and the total clean energy share
+  for today, tomorrow and the day after tomorrow, as a stacked chart and a table.
+- **Charging window:** pick 1–6 hours and see the cleanest time to charge in the next 48 hours:
+  start, end and the average clean energy share. One click opens the booking form for it.
+- **Reservations:** book one of the chargers for 1–6 hours, see upcoming and past reservations,
+  cancel one, add it to your calendar, and check a week calendar of booked slots per charger.
+
+All times are shown in UK time. Errors from the backend are shown as plain-language messages.
 
 ## Running
 
@@ -21,6 +36,16 @@ npm run dev             # http://localhost:5173
 | `npm run build` | type check and production build to `dist/` |
 | `npm run lint` | oxlint |
 | `npm test` | tests (Vitest), no backend needed |
+
+### Project structure
+
+| Folder | What |
+|--------|------|
+| `src/api/` | the only place that calls the backend: types matching the API contract, `fetch` wrapper, error messages |
+| `src/views/` | one view per tab and its parts (form, list, calendar) |
+| `src/lib/` | plain functions without React: time formatting and conversion, form validation, `.ics` file |
+| `src/components/` | shared loading, empty and error states |
+| `src/test/` | test setup: MSW server and a render helper with all providers |
 
 ### Docker
 
